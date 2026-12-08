@@ -1,0 +1,57 @@
+{
+  "signal": {
+    "source": "file",
+    "path": "fastcast/forecasts.json",
+    "url": "http://127.0.0.1:8000/api/market/forecast",
+    "maxAgeMs": 1200000,
+    "clockSkewMs": 60000,
+    "horizonBars": 4
+  },
+  "rebalance": {
+    "intervalMs": 900000
+  },
+  "trend": {
+    "enabled": true,
+    "emaSpan": 48
+  },
+  "cost": {
+    "invSkew": 0.1,
+    "fundingIntervals": 1
+  },
+  "universe": {
+    "books": ["crypto", "xyz"],
+    "bookOf": {},
+    "longFrac": 0.2,
+    "shortFrac": 0.2,
+    "minNames": 2
+  },
+  "size": {
+    "targetVol": 0.15,
+    "maxWeight": 0.25,
+    "gross": 1,
+    "barsPerYear": 35040,
+    "barsPerYearByBook": {
+      "crypto": 35040,
+      "xyz": 6552
+    }
+  },
+  "dsl": {
+    "hardStopRoe": -0.15,
+    "armRoe": 0.08,
+    "tiers": [
+      { "minPeakRoe": 0.08, "lock": 0.3 },
+      { "minPeakRoe": 0.12, "lock": 0.4375 },
+      { "minPeakRoe": 0.16, "lock": 0.575 },
+      { "minPeakRoe": 0.2, "lock": 0.7125 },
+      { "minPeakRoe": 0.24, "lock": 0.85 }
+    ]
+  },
+  "risk": {
+    "dailyLossHalt": 0.15,
+    "drawdownHalt": 0.25,
+    "maxEntriesPerDay": 8,
+    "consecutiveLosses": 3,
+    "cooldownMs": 3600000,
+    "maxHoldMs": 604800000
+  }
+}

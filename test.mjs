@@ -6,12 +6,27 @@ import assert from 'node:assert/strict';
 import { Book } from './book.mjs';
 import { SimExchange } from './exchange.mjs';
 import { RiskGate } from './risk.mjs';
-import { MarketMaker } from './strategy.mjs';
+import { MarketMaker, reservationPrice } from './strategy.mjs';
+import { runFastcastTests } from './fastcast/test.mjs';
 
 let passed = 0;
+const pending = [];
 const test = (name, fn) => {
-  try { fn(); passed++; console.log(`  ok   ${name}`); }
-  catch (e) { console.log(`  FAIL ${name}\n       ${e.message}`); process.exitCode = 1; }
+  try {
+    const r = fn();
+    if (r && typeof r.then === 'function') {
+      pending.push(r.then(
+        () => { passed++; console.log(`  ok   ${name}`); },
+        (e) => { console.log(`  FAIL ${name}\n       ${e.message}`); process.exitCode = 1; },
+      ));
+    } else {
+      passed++;
+      console.log(`  ok   ${name}`);
+    }
+  } catch (e) {
+    console.log(`  FAIL ${name}\n       ${e.message}`);
+    process.exitCode = 1;
+  }
 };
 
 console.log('book:');
@@ -190,4 +205,15 @@ test('short inventory stops offering', () => {
   assert.equal(short.askPx, -1);
 });
 
-console.log(`\n${passed} passed`);
+test('reservation price leans against inventory by invSkew ticks', () => {
+  assert.equal(reservationPrice(100, 0, 0.1), 100);
+  assert.equal(reservationPrice(100, 10, 0.1), 99);
+  assert.equal(reservationPrice(100, -10, 0.1), 101);
+});
+
+console.log('fastcast:');
+runFastcastTests(test);
+
+const finish = () => console.log(`\n${passed} passed`);
+if (pending.length === 0) finish();
+else Promise.all(pending).then(finish);

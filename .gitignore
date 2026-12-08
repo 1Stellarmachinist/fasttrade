@@ -6,6 +6,9 @@ package-lock.json
 paper_result.json
 *.log
 
+# forecast drop written by Volcast; the schema lives in fastcast/default.json
+fastcast/forecasts.json
+
 # editor / OS
 .DS_Store
 Thumbs.db

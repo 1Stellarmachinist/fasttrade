@@ -5,6 +5,15 @@
 // This is the single most important risk control in a market maker -- without it
 // you accumulate position exactly when you are wrong.
 
+// Shared with fastcast/cost.mjs. One definition, so the directional book
+// cannot grow a second skew that drifts from the quote.
+// Positive inventory lowers the price we are willing to deal at, by
+// `invSkew` ticks per unit. That is the whole model — there is no
+// return-space twin of it in this repo.
+export function reservationPrice(fair, pos, invSkew) {
+  return fair - invSkew * pos;
+}
+
 export class MarketMaker {
   constructor({ edge = 2, invSkew = 0.10, maxInv = 60, qty = 4 } = {}) {
     this.edge = edge;        // target half-spread we try to earn, in ticks
@@ -18,7 +27,7 @@ export class MarketMaker {
     const bb = book.bb, ba = book.ba;
     if (bb < 0 || ba >= book.n || ba - bb < 1) return null;
 
-    const fair = book.microprice() - this.invSkew * pos;
+    const fair = reservationPrice(book.microprice(), pos, this.invSkew);
     const half = this.edge * 0.5;
 
     let bid = Math.round(fair - half);
